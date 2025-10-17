@@ -27,6 +27,7 @@ func main() {
 	s := &state{cfg: cfg, db: database.New(db)}
 	c := &commands{handlers: make(map[string]func(*state, command) error)}
 	c.register("login", handlerLogin)
+	c.register("register", handlerRegister)
 
 	args := os.Args[1:]
 	if len(args) == 0 {

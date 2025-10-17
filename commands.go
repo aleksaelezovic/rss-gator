@@ -1,16 +1,64 @@
 package main
 
 import (
+	"context"
+	"database/sql"
+	"errors"
 	"fmt"
+	"log"
 	"rss-gator/internal/config"
 	"rss-gator/internal/database"
+	"time"
+
+	"github.com/google/uuid"
 )
+
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("missing name")
+	}
+
+	_, err := s.db.GetUser(context.Background(), cmd.args[0])
+	if err != nil {
+		if !errors.Is(sql.ErrNoRows, err) {
+			return fmt.Errorf("error getting user: %w", err)
+		}
+	} else {
+		return fmt.Errorf("user with name '%s' already exists", cmd.args[0])
+	}
+
+	user, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
+		ID:        uuid.New(),
+		Name:      cmd.args[0],
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	})
+	if err != nil {
+		return fmt.Errorf("error creating user: %w", err)
+	}
+	err = s.cfg.SetUser(user.Name)
+	if err != nil {
+		return fmt.Errorf("error setting user: %w", err)
+	}
+
+	fmt.Println("User registered successfully")
+	log.Printf("%+v\n", user)
+	return nil
+}
 
 func handlerLogin(s *state, cmd command) error {
 	if len(cmd.args) == 0 {
 		return fmt.Errorf("missing username")
 	}
-	err := s.cfg.SetUser(cmd.args[0])
+	user, err := s.db.GetUser(context.Background(), cmd.args[0])
+	if err != nil {
+		if errors.Is(sql.ErrNoRows, err) {
+			return fmt.Errorf("user with name '%s' does not exist", cmd.args[0])
+		}
+		return fmt.Errorf("error getting user from database: %w", err)
+	}
+
+	err = s.cfg.SetUser(user.Name)
 	if err != nil {
 		return fmt.Errorf("error setting user: %w", err)
 	}
