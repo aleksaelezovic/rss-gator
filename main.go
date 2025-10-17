@@ -12,17 +12,18 @@ func main() {
 		fmt.Printf("Error reading the config file: %v", err)
 		os.Exit(1)
 	}
+	s := &state{cfg: cfg}
+	c := &commands{handlers: make(map[string]func(*state, command) error)}
+	c.register("login", handlerLogin)
 
-	err = cfg.SetUser("aleksa")
-	if err != nil {
-		fmt.Printf("Error setting user: %v", err)
+	args := os.Args[1:]
+	if len(args) == 0 {
+		fmt.Println("No command provided")
 		os.Exit(1)
 	}
-
-	cfg, err = config.Read()
+	err = c.run(s, command{name: args[0], args: args[1:]})
 	if err != nil {
-		fmt.Printf("Error reading the config file: %v", err)
+		fmt.Printf("Error running command: %v\n", err)
 		os.Exit(1)
 	}
-	fmt.Printf("%+v\n", cfg)
 }
