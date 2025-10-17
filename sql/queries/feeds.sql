@@ -25,3 +25,6 @@ SELECT u.name AS user_name, ff.*, f.name AS feed_name, f.url AS feed_url
     INNER JOIN feeds f ON ff.feed_id = f.id
     INNER JOIN users u ON ff.user_id = u.id
     WHERE u.id = $1;
+
+-- name: DeleteFeedFollow :exec
+DELETE FROM feed_follows WHERE user_id = $1 AND feed_id = $2;
