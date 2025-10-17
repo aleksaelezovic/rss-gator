@@ -28,6 +28,7 @@ func main() {
 	c := &commands{handlers: make(map[string]func(*state, command) error)}
 	c.register("login", handlerLogin)
 	c.register("register", handlerRegister)
+	c.register("reset", handlerReset)
 
 	args := os.Args[1:]
 	if len(args) == 0 {
