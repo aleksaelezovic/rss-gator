@@ -1,18 +1,30 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 	"rss-gator/internal/config"
+	"rss-gator/internal/database"
+
+	_ "github.com/lib/pq"
 )
 
 func main() {
+
 	cfg, err := config.Read()
 	if err != nil {
 		fmt.Printf("Error reading the config file: %v", err)
 		os.Exit(1)
 	}
-	s := &state{cfg: cfg}
+	db, err := sql.Open("postgres", cfg.DbUrl)
+	if err != nil {
+		fmt.Printf("Error opening database connection: %v", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	s := &state{cfg: cfg, db: database.New(db)}
 	c := &commands{handlers: make(map[string]func(*state, command) error)}
 	c.register("login", handlerLogin)
 

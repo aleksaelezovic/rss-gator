@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"rss-gator/internal/config"
+	"rss-gator/internal/database"
 )
 
 func handlerLogin(s *state, cmd command) error {
@@ -19,6 +20,7 @@ func handlerLogin(s *state, cmd command) error {
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 type command struct {
