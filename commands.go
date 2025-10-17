@@ -13,6 +13,15 @@ import (
 	"github.com/google/uuid"
 )
 
+func handlerAgg(s *state, cmd command) error {
+	rss, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
+	if err != nil {
+		return fmt.Errorf("error fetching feed: %w", err)
+	}
+	fmt.Printf("%+v\n", rss)
+	return nil
+}
+
 func handlerUsers(s *state, cmd command) error {
 	users, err := s.db.GetUsers(context.Background())
 	if err != nil {
