@@ -31,6 +31,7 @@ func main() {
 	c.register("reset", handlerReset)
 	c.register("users", handlerUsers)
 	c.register("agg", handlerAgg)
+	c.register("addfeed", handlerAddFeed)
 
 	args := os.Args[1:]
 	if len(args) == 0 {

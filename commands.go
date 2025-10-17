@@ -13,6 +13,29 @@ import (
 	"github.com/google/uuid"
 )
 
+func handlerAddFeed(s *state, cmd command) error {
+	if len(cmd.args) < 2 {
+		return fmt.Errorf("missing feed name and URL")
+	}
+	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return fmt.Errorf("error getting user from database: %w", err)
+	}
+	feed, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      cmd.args[0],
+		Url:       cmd.args[1],
+		UserID:    user.ID,
+	})
+	if err != nil {
+		return fmt.Errorf("error creating feed: %w", err)
+	}
+	log.Printf("%+v\n", feed)
+	return nil
+}
+
 func handlerAgg(s *state, cmd command) error {
 	rss, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
 	if err != nil {
