@@ -115,12 +115,33 @@ func handlerAddFeed(s *state, cmd command, user database.User) error {
 }
 
 func handlerAgg(s *state, cmd command) error {
-	rss, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
-	if err != nil {
-		return fmt.Errorf("error fetching feed: %w", err)
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("missing duration (time between requests)")
 	}
-	fmt.Printf("%+v\n", rss)
-	return nil
+	d, err := time.ParseDuration(cmd.args[0])
+	if err != nil {
+		return fmt.Errorf("error parsing duration: %w", err)
+	}
+	fmt.Printf("Collecting feeds every %v\n", d)
+
+	t := time.NewTicker(d)
+	for ; ; <-t.C {
+		feed, err := s.db.GetNextFeedToFetch(context.Background())
+		if err != nil {
+			return fmt.Errorf("error getting next feed to fetch: %w", err)
+		}
+		_, err = s.db.MarkFeedFetched(context.Background(), feed.ID)
+		if err != nil {
+			return fmt.Errorf("error marking feed fetched: %w", err)
+		}
+		rss, err := fetchFeed(context.Background(), feed.Url)
+		if err != nil {
+			return fmt.Errorf("error fetching feed: %w", err)
+		}
+		for _, item := range rss.Channel.Item {
+			fmt.Printf("- %s\n", item.Title)
+		}
+	}
 }
 
 func handlerUsers(s *state, cmd command) error {
