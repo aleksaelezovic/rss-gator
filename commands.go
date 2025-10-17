@@ -8,6 +8,7 @@ import (
 	"log"
 	"rss-gator/internal/config"
 	"rss-gator/internal/database"
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,6 +23,28 @@ func middlewareLoggedIn(handler func(s *state, cmd command, user database.User) 
 		}
 		return handler(s, cmd, user)
 	}
+}
+
+func handlerBrowse(s *state, cmd command, user database.User) error {
+	limit := 2
+	if len(cmd.args) != 0 {
+		newLimit, err := strconv.Atoi(cmd.args[0])
+		if err != nil {
+			return fmt.Errorf("error parsing limit: %w", err)
+		}
+		limit = newLimit
+	}
+	posts, err := s.db.GetPostsForUser(context.Background(), database.GetPostsForUserParams{
+		UserID: user.ID,
+		Limit:  int32(limit),
+	})
+	if err != nil {
+		return fmt.Errorf("error getting posts for user: %w", err)
+	}
+	for _, post := range posts {
+		fmt.Printf("- %s\n", post.Title)
+	}
+	return nil
 }
 
 func handlerUnfollow(s *state, cmd command, user database.User) error {
