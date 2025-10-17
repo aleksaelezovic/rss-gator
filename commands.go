@@ -8,6 +8,7 @@ import (
 	"log"
 	"rss-gator/internal/config"
 	"rss-gator/internal/database"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -139,7 +140,26 @@ func handlerAgg(s *state, cmd command) error {
 			return fmt.Errorf("error fetching feed: %w", err)
 		}
 		for _, item := range rss.Channel.Item {
-			fmt.Printf("- %s\n", item.Title)
+			publishedAt, err := time.Parse(time.RFC1123, item.PubDate)
+			if err != nil {
+				return fmt.Errorf("error parsing published date: %w", err)
+			}
+			_, err = s.db.CreatePost(context.Background(), database.CreatePostParams{
+				ID:          uuid.New(),
+				CreatedAt:   time.Now(),
+				UpdatedAt:   time.Now(),
+				Title:       item.Title,
+				Url:         item.Link,
+				Description: item.Description,
+				PublishedAt: publishedAt,
+				FeedID:      feed.ID,
+			})
+			if err != nil {
+				if strings.Contains(err.Error(), "duplicate key") {
+					continue
+				}
+				return fmt.Errorf("error creating post: %w", err)
+			}
 		}
 	}
 }
