@@ -4,8 +4,9 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
-	"rss-gator/internal/config"
-	"rss-gator/internal/database"
+
+	"github.com/aleksaelezovic/rss-gator/internal/config"
+	"github.com/aleksaelezovic/rss-gator/internal/database"
 
 	_ "github.com/lib/pq"
 )

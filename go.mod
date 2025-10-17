@@ -1,4 +1,4 @@
-module rss-gator
+module github.com/aleksaelezovic/rss-gator
 
 go 1.25.3
 

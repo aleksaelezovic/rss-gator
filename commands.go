@@ -6,11 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"rss-gator/internal/config"
-	"rss-gator/internal/database"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/aleksaelezovic/rss-gator/internal/config"
+	"github.com/aleksaelezovic/rss-gator/internal/database"
 
 	"github.com/google/uuid"
 )
