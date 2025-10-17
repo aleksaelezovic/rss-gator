@@ -13,6 +13,21 @@ import (
 	"github.com/google/uuid"
 )
 
+func handlerUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("error getting users: %w", err)
+	}
+	for _, user := range users {
+		note := ""
+		if user.Name == s.cfg.CurrentUserName {
+			note = " (current)"
+		}
+		fmt.Printf("* %s%s\n", user.Name, note)
+	}
+	return nil
+}
+
 func handlerReset(s *state, cmd command) error {
 	err := s.db.DeleteUsers(context.Background())
 	if err != nil {

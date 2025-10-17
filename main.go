@@ -29,6 +29,7 @@ func main() {
 	c.register("login", handlerLogin)
 	c.register("register", handlerRegister)
 	c.register("reset", handlerReset)
+	c.register("users", handlerUsers)
 
 	args := os.Args[1:]
 	if len(args) == 0 {
