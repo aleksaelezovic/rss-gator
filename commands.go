@@ -13,6 +13,21 @@ import (
 	"github.com/google/uuid"
 )
 
+func handlerFollowing(s *state, cmd command) error {
+	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return fmt.Errorf("error getting user from database: %w", err)
+	}
+	follows, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
+	if err != nil {
+		return fmt.Errorf("error getting feed follows for user: %w", err)
+	}
+	for _, follow := range follows {
+		fmt.Printf("* %s (%s) [%s]\n", follow.FeedName, follow.FeedUrl, follow.UserName)
+	}
+	return nil
+}
+
 func handlerFollow(s *state, cmd command) error {
 	if len(cmd.args) == 0 {
 		return fmt.Errorf("missing feed URL")

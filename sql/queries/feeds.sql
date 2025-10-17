@@ -18,3 +18,10 @@ WITH inserted_ff AS (
   FROM inserted_ff
     INNER JOIN feeds f ON inserted_ff.feed_id = f.id
     INNER JOIN users u ON inserted_ff.user_id = u.id;
+
+-- name: GetFeedFollowsForUser :many
+SELECT u.name AS user_name, ff.*, f.name AS feed_name, f.url AS feed_url
+  FROM feed_follows ff
+    INNER JOIN feeds f ON ff.feed_id = f.id
+    INNER JOIN users u ON ff.user_id = u.id
+    WHERE u.id = $1;
