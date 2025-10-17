@@ -13,6 +13,17 @@ import (
 	"github.com/google/uuid"
 )
 
+func handlerFeeds(s *state, cmd command) error {
+	feeds, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return fmt.Errorf("error getting feeds: %w", err)
+	}
+	for _, feed := range feeds {
+		fmt.Printf("* %s (%s) [%s]\n", feed.Name, feed.Url, feed.UserName)
+	}
+	return nil
+}
+
 func handlerAddFeed(s *state, cmd command) error {
 	if len(cmd.args) < 2 {
 		return fmt.Errorf("missing feed name and URL")
